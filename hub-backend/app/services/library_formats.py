@@ -61,10 +61,13 @@ def export(kind: str, title: str, content: str, text_format: str | None = None):
         reader = csv.reader(StringIO(content, newline=''), delimiter='\t', strict=True)
         out = StringIO(newline='')
         writer = csv.writer(out)
-        for row_index, row in enumerate(reader):
-            if row_index >= 5000 or len(row) > 100:
-                raise ValueError('电子表格最多支持 5000 行和 100 列')
-            writer.writerow(row)
+        try:
+            for row_index, row in enumerate(reader):
+                if row_index >= 5000 or len(row) > 100:
+                    raise ValueError('电子表格最多支持 5000 行和 100 列')
+                writer.writerow(row)
+        except csv.Error as exc:
+            raise ValueError(f'CSV 内容格式无效：{exc}') from exc
         return out.getvalue().encode('utf-8'), '.csv', 'text/csv; charset=utf-8'
     suffix, mime = FORMATS[kind]
     out = BytesIO()
@@ -120,10 +123,13 @@ def read(kind: str, data: bytes) -> str:
         reader = csv.reader(StringIO(source, newline=''))
         out = StringIO(newline='')
         writer = csv.writer(out, delimiter='\t', lineterminator='\n')
-        for row_index, row in enumerate(reader):
-            if row_index >= 5000 or len(row) > 100:
-                raise ValueError('电子表格最多支持 5000 行和 100 列')
-            writer.writerow(row)
+        try:
+            for row_index, row in enumerate(reader):
+                if row_index >= 5000 or len(row) > 100:
+                    raise ValueError('电子表格最多支持 5000 行和 100 列')
+                writer.writerow(row)
+        except csv.Error as exc:
+            raise ValueError('此文件只支持预览和下载') from exc
         result = out.getvalue()
         # csv.writer terminates every logical row. The editor representation
         # historically omitted the final record terminator, so remove only

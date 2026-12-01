@@ -62,5 +62,13 @@ class LibraryFormatsTests(unittest.TestCase):
                 library_formats.read(kind, stream.getvalue())
 
 
+    def test_csv_parser_errors_raise_value_error(self):
+        oversized = ("a" * (csv.field_size_limit() + 1) + "\n").encode("utf-8")
+        with self.assertRaises(ValueError):
+            library_formats.read("csv", oversized)
+        with self.assertRaises(ValueError):
+            library_formats.export("csv", "sample", "col1\t\"unfinished")
+
+
 if __name__ == "__main__":
     unittest.main()
